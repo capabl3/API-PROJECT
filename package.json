@@ -1,10 +1,9 @@
 {
-  "name": "react-example",
+  "name": "campus-clinic",
   "private": true,
-  "version": "0.0.0",
-  "type": "module",
+  "version": "1.0.0",
   "scripts": {
-    "dev": "python3 manage.py runserver 0.0.0.0:3000 --noreload",
+    "dev": "sh -c 'python3 manage.py migrate --noinput && python3 manage.py seed_data && exec python3 manage.py runserver 0.0.0.0:3000 --noreload' --",
     "start": "python3 manage.py runserver 0.0.0.0:3000 --noreload",
     "build": "python3 manage.py check",
     "lint": "python3 manage.py check && python3 -m py_compile manage.py config/settings.py config/urls.py config/wsgi.py config/middleware.py clinic/models.py clinic/forms.py clinic/views.py clinic/urls.py clinic/admin.py clinic/tests.py"
