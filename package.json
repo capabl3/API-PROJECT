@@ -3,10 +3,11 @@
   "private": true,
   "version": "1.0.0",
   "scripts": {
-    "dev": "sh -c 'python3 manage.py migrate --noinput && python3 manage.py seed_data && exec python3 manage.py runserver 0.0.0.0:3000 --noreload' --",
-    "start": "python3 manage.py runserver 0.0.0.0:3000 --noreload",
-    "build": "python3 manage.py check",
-    "lint": "python3 manage.py check && python3 -m py_compile manage.py config/settings.py config/urls.py config/wsgi.py config/middleware.py clinic/models.py clinic/forms.py clinic/views.py clinic/urls.py clinic/admin.py clinic/tests.py"
+    "ensure-django": "sh -c 'python3 -c \"import django\" 2>/dev/null || ( (python3 -m pip --version >/dev/null 2>&1 || (curl -fsSL https://bootstrap.pypa.io/get-pip.py -o /tmp/get-pip.py && python3 /tmp/get-pip.py --break-system-packages -q)) && python3 -m pip install --break-system-packages -q -r requirements.txt )'",
+    "dev": "sh -c 'npm run ensure-django && python3 manage.py migrate --noinput && python3 manage.py seed_data && exec python3 manage.py runserver 0.0.0.0:3000 --noreload' --",
+    "start": "sh -c 'npm run ensure-django && python3 manage.py migrate --noinput && python3 manage.py seed_data && exec python3 manage.py runserver 0.0.0.0:3000 --noreload' --",
+    "build": "npm run ensure-django && python3 manage.py check",
+    "lint": "npm run ensure-django && python3 manage.py check && python3 -m py_compile manage.py config/settings.py config/urls.py config/wsgi.py config/middleware.py clinic/models.py clinic/forms.py clinic/views.py clinic/urls.py clinic/admin.py clinic/tests.py"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
