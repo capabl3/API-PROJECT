@@ -1,0 +1,70 @@
+{% extends "clinic/base.html" %}
+
+{% block title %}JSON API — CampusClinic{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>JSON API Reference</h1>
+    <p class="page-subtitle">Built directly with Django views and JsonResponse. Appointment endpoints require an authenticated session.</p>
+  </div>
+</div>
+
+<div class="section">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Method</th>
+          <th>Endpoint</th>
+          <th>Access</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="mono">GET</td>
+          <td class="mono"><a href="{% url 'api_doctors' %}">/api/doctors/</a></td>
+          <td>Public</td>
+          <td>List active clinic doctors. Supports <code>?q=</code> and <code>?department=</code> query parameters.</td>
+        </tr>
+        <tr>
+          <td class="mono">GET</td>
+          <td class="mono"><a href="{% url 'api_appointments' %}">/api/appointments/</a></td>
+          <td>Signed in</td>
+          <td>List your own appointments (or all appointments if signed in as clinic staff).</td>
+        </tr>
+        <tr>
+          <td class="mono">POST</td>
+          <td class="mono">/api/appointments/</td>
+          <td>Signed in + CSRF</td>
+          <td>Book a new appointment using a JSON body with doctor, appointment_date, time_slot, and reason.</td>
+        </tr>
+        <tr>
+          <td class="mono">GET</td>
+          <td class="mono">/api/appointments/&lt;id&gt;/</td>
+          <td>Owner or Staff</td>
+          <td>Retrieve details for a single appointment.</td>
+        </tr>
+        <tr>
+          <td class="mono">DELETE</td>
+          <td class="mono">/api/appointments/&lt;id&gt;/</td>
+          <td>Owner or Staff + CSRF</td>
+          <td>Cancel an appointment owned by the current user.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h2 class="card-title">Example POST /api/appointments/ Payload</h2>
+  <p class="card-body">Send with a valid session cookie and <code>X-CSRFToken</code> header.</p>
+  <pre class="code-block">{
+  "doctor": 1,
+  "appointment_date": "2026-12-05",
+  "time_slot": "10:00",
+  "reason": "Annual physical checkup"
+}</pre>
+</div>
+{% endblock %}

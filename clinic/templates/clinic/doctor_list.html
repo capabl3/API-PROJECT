@@ -1,0 +1,80 @@
+{% extends "clinic/base.html" %}
+
+{% block title %}Doctors — CampusClinic{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Clinic Doctors</h1>
+    <p class="page-subtitle">Filter by department or search by doctor name, specialty, or room number.</p>
+  </div>
+  {% if user.is_staff %}
+    <a href="{% url 'doctor_create' %}" class="btn btn-primary">Add Doctor</a>
+  {% endif %}
+</div>
+
+<form method="get" class="filter-bar">
+  <input
+    type="search"
+    name="q"
+    value="{{ query }}"
+    placeholder="Search name, specialty, or room..."
+    aria-label="Search doctors"
+  />
+  <select name="department" aria-label="Filter by department">
+    <option value="">All Departments</option>
+    {% for dept in departments %}
+      <option value="{{ dept.id }}" {% if selected_department == dept.id|stringformat:"s" %}selected{% endif %}>
+        {{ dept.name }}
+      </option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="btn btn-secondary">Filter</button>
+  {% if query or selected_department %}
+    <a href="{% url 'doctor_list' %}" class="section-link">Clear</a>
+  {% endif %}
+</form>
+
+{% if doctors %}
+  <div class="grid-2">
+    {% for doctor in doctors %}
+      <div class="card">
+        <h2 class="card-title">{{ doctor.full_name }}</h2>
+        <div class="meta-line">
+          <span>{{ doctor.department.name }}</span>
+          <span class="meta-sep">·</span>
+          <span>{{ doctor.room_number }}</span>
+          <span class="meta-sep">·</span>
+          <span>{{ doctor.office_hours }}</span>
+          {% if not doctor.is_active %}
+            <span class="meta-sep">·</span>
+            <span class="status-text status-cancelled">Inactive</span>
+          {% endif %}
+        </div>
+        <p class="card-body">{{ doctor.bio|default:doctor.specialty }}</p>
+        <div class="card-footer">
+          <span class="muted-small">{{ doctor.specialty }}</span>
+          <div class="table-actions">
+            {% if doctor.is_active %}
+              <a href="{% url 'appointment_create' %}?doctor={{ doctor.id }}" class="btn btn-primary btn-sm">Book Visit</a>
+            {% endif %}
+            {% if user.is_staff %}
+              <a href="{% url 'doctor_edit' doctor.pk %}" class="btn btn-secondary btn-sm">Edit</a>
+              <form method="post" action="{% url 'doctor_delete' doctor.pk %}" class="inline-form">
+                {% csrf_token %}
+                <button type="submit" class="text-link-danger">Remove</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <h2>No matching doctors found</h2>
+    <p>Try clearing your search or choosing a different department.</p>
+    <a href="{% url 'doctor_list' %}" class="btn btn-secondary">Show All Doctors</a>
+  </div>
+{% endif %}
+{% endblock %}

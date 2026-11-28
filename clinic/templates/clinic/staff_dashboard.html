@@ -1,0 +1,87 @@
+{% extends "clinic/base.html" %}
+
+{% block title %}Staff Schedule — CampusClinic{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Staff Schedule</h1>
+    <p class="page-subtitle">Review incoming student bookings, update appointment statuses, and manage doctors.</p>
+  </div>
+  <div class="button-row">
+    <a href="{% url 'doctor_create' %}" class="btn btn-primary">Add Doctor</a>
+    <a href="/admin/" class="btn btn-secondary">Django Admin</a>
+  </div>
+</div>
+
+<section class="stats-grid stats-grid-4" aria-label="Schedule metrics">
+  <div class="stat-box">
+    <div class="stat-label">Pending</div>
+    <div class="stat-value">{{ pending_count }}</div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-label">Confirmed</div>
+    <div class="stat-value">{{ confirmed_count }}</div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-label">Completed</div>
+    <div class="stat-value">{{ completed_count }}</div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-label">Active Doctors</div>
+    <div class="stat-value">{{ doctors_count }}</div>
+  </div>
+</section>
+
+<form method="get" class="filter-bar">
+  <select name="status" aria-label="Filter by status">
+    <option value="">All Statuses</option>
+    {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <input type="date" name="date" value="{{ date_filter }}" aria-label="Filter by date" />
+  <button type="submit" class="btn btn-secondary">Apply Filters</button>
+  {% if status_filter or date_filter %}
+    <a href="{% url 'staff_dashboard' %}" class="section-link">Reset</a>
+  {% endif %}
+</form>
+
+{% if appointments %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Student</th>
+          <th>Doctor</th>
+          <th>Reason</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for appt in appointments %}
+          <tr>
+            <td class="mono">{{ appt.appointment_date|date:"Y-m-d" }}</td>
+            <td class="mono">{{ appt.get_time_slot_display }}</td>
+            <td>{{ appt.patient.get_full_name|default:appt.patient.username }}</td>
+            <td>{{ appt.doctor.full_name }}</td>
+            <td>{{ appt.reason|truncatechars:40 }}</td>
+            <td><span class="status-text status-{{ appt.status }}">{{ appt.get_status_display }}</span></td>
+            <td>
+              <a href="{% url 'appointment_detail' appt.pk %}">Review &amp; Update</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty-state">
+    <h2>No appointments match this filter</h2>
+    <p>Student bookings will appear here as soon as they are created.</p>
+  </div>
+{% endif %}
+{% endblock %}

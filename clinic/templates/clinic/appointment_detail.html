@@ -1,0 +1,102 @@
+{% extends "clinic/base.html" %}
+
+{% block title %}Appointment #{{ appointment.id }} — CampusClinic{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Appointment #{{ appointment.id }}</h1>
+    <p class="page-subtitle">
+      {{ appointment.doctor.full_name }} · {{ appointment.doctor.department.name }} · {{ appointment.doctor.room_number }}
+    </p>
+  </div>
+  <div class="button-row">
+    {% if user.is_staff %}
+      <a href="{% url 'staff_dashboard' %}" class="btn btn-secondary">Staff Schedule</a>
+    {% else %}
+      <a href="{% url 'appointment_list' %}" class="btn btn-secondary">All Appointments</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="detail-grid">
+  <div class="card">
+    <h2 class="card-title">Visit Details</h2>
+    <dl class="detail-list mt-md">
+      <dt>Status</dt>
+      <dd><span class="status-text status-{{ appointment.status }}">{{ appointment.get_status_display }}</span></dd>
+
+      <dt>Patient</dt>
+      <dd>{{ appointment.patient.get_full_name|default:appointment.patient.username }} ({{ appointment.patient.username }})</dd>
+
+      <dt>Doctor</dt>
+      <dd>{{ appointment.doctor.full_name }}</dd>
+
+      <dt>Department</dt>
+      <dd>{{ appointment.doctor.department.name }}</dd>
+
+      <dt>Room</dt>
+      <dd>{{ appointment.doctor.room_number }}</dd>
+
+      <dt>Date</dt>
+      <dd class="mono">{{ appointment.appointment_date|date:"Y-m-d" }}</dd>
+
+      <dt>Time Slot</dt>
+      <dd class="mono">{{ appointment.get_time_slot_display }}</dd>
+
+      <dt>Reason</dt>
+      <dd>{{ appointment.reason }}</dd>
+
+      <dt>Clinic Notes</dt>
+      <dd>{{ appointment.staff_notes|default:"No notes added yet." }}</dd>
+
+      <dt>Booked On</dt>
+      <dd class="mono">{{ appointment.created_at|date:"Y-m-d H:i" }}</dd>
+    </dl>
+
+    <div class="card-footer mt-lg">
+      <div class="button-row">
+        {% if appointment.can_be_modified %}
+          <a href="{% url 'appointment_edit' appointment.pk %}" class="btn btn-secondary btn-sm">Reschedule</a>
+          <form method="post" action="{% url 'appointment_cancel' appointment.pk %}" class="inline-form">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger btn-sm">Cancel Appointment</button>
+          </form>
+        {% endif %}
+        {% if appointment.status != "completed" or user.is_staff %}
+          <form method="post" action="{% url 'appointment_delete' appointment.pk %}" class="inline-form">
+            {% csrf_token %}
+            <button type="submit" class="text-link-danger">Delete Record</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% if user.is_staff and status_form %}
+    <div class="card">
+      <h2 class="card-title">Staff Update</h2>
+      <p class="card-body">Confirm or complete this visit and record any follow-up instructions for the student.</p>
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+          <label for="{{ status_form.status.id_for_label }}">Status</label>
+          {{ status_form.status }}
+        </div>
+        <div class="form-group">
+          <label for="{{ status_form.staff_notes.id_for_label }}">Visit Notes</label>
+          {{ status_form.staff_notes }}
+        </div>
+        <button type="submit" class="btn btn-primary">Save Update</button>
+      </form>
+    </div>
+  {% else %}
+    <div class="card">
+      <h2 class="card-title">Before Your Visit</h2>
+      <p class="card-body">Please arrive 5 minutes early at {{ appointment.doctor.room_number }} with your student ID.</p>
+      <p class="card-body mb-0">If you cannot attend, cancel or reschedule ahead of time so the slot opens up for another student.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

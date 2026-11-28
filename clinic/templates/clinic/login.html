@@ -1,0 +1,60 @@
+{% extends "clinic/base.html" %}
+
+{% block title %}Sign In — CampusClinic{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Sign In</h1>
+    <p class="page-subtitle">Access your appointments or manage clinic schedules.</p>
+  </div>
+</div>
+
+<div class="card form-container">
+  <form method="post">
+    {% csrf_token %}
+    {% if next %}
+      <input type="hidden" name="next" value="{{ next }}" />
+    {% endif %}
+
+    {% if form.non_field_errors %}
+      <ul class="form-errors">
+        {% for error in form.non_field_errors %}
+          <li>{{ error }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    <div class="form-group">
+      <label for="{{ form.username.id_for_label }}">Username</label>
+      {{ form.username }}
+      {% if form.username.errors %}
+        <ul class="field-errors">
+          {% for error in form.username.errors %}<li>{{ error }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+
+    <div class="form-group">
+      <label for="{{ form.password.id_for_label }}">Password</label>
+      {{ form.password }}
+      {% if form.password.errors %}
+        <ul class="field-errors">
+          {% for error in form.password.errors %}<li>{{ error }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+
+    <div class="button-row">
+      <button type="submit" class="btn btn-primary">Sign In</button>
+      <a href="{% url 'register' %}" class="btn btn-secondary">Create Student Account</a>
+    </div>
+  </form>
+
+  {% if staff_unclaimed %}
+    <div class="panel-note">
+      First time running CampusClinic? <a href="{% url 'staff_setup' %}">Create the initial clinic staff account</a>.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

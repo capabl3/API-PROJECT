@@ -1,0 +1,130 @@
+{% extends "clinic/base.html" %}
+
+{% block title %}CampusClinic — Student Health Appointments{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Book a campus clinic visit without waiting in line.</h1>
+    <p class="hero-lead">
+      Browse available campus doctors, choose an open 30-minute time slot, and keep track of your upcoming appointments and clinic visit notes in one place.
+    </p>
+    <div class="button-row">
+      {% if user.is_authenticated %}
+        <a href="{% url 'appointment_create' %}" class="btn btn-primary">Book an Appointment</a>
+        <a href="{% url 'appointment_list' %}" class="btn btn-secondary">View My Schedule</a>
+      {% else %}
+        <a href="{% url 'register' %}" class="btn btn-primary">Create Student Account</a>
+        <a href="{% url 'doctor_list' %}" class="btn btn-secondary">Browse Doctors</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="hero-panel">
+    {% if user.is_authenticated %}
+      <h2>Your Upcoming Visits</h2>
+      {% if upcoming_appointments %}
+        <div class="stack-list">
+          {% for appt in upcoming_appointments %}
+            <div class="visit-row">
+              <div class="visit-row-top">
+                <a href="{% url 'appointment_detail' appt.pk %}" class="visit-link">
+                  {{ appt.doctor.full_name }}
+                </a>
+                <span class="status-text status-{{ appt.status }}">{{ appt.get_status_display }}</span>
+              </div>
+              <div class="meta-line meta-compact">
+                <span class="mono">{{ appt.appointment_date|date:"Y-m-d" }}</span>
+                <span class="meta-sep">·</span>
+                <span class="mono">{{ appt.get_time_slot_display }}</span>
+                <span class="meta-sep">·</span>
+                <span>{{ appt.doctor.room_number }}</span>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+        <div class="mt-sm">
+          <a href="{% url 'appointment_list' %}" class="card-link">See all appointments &rarr;</a>
+        </div>
+      {% else %}
+        <p class="card-body mb-sm">You have no upcoming appointments scheduled.</p>
+        <a href="{% url 'appointment_create' %}" class="btn btn-secondary btn-sm">Schedule Your First Visit</a>
+      {% endif %}
+    {% else %}
+      <h2>How It Works</h2>
+      <ol class="steps-list">
+        <li>Create a student account or sign in with your existing credentials.</li>
+        <li>Pick a clinic department, doctor, date, and open 30-minute time slot.</li>
+        <li>Reschedule or cancel anytime before your visit, and read staff notes afterwards.</li>
+      </ol>
+      {% if staff_unclaimed %}
+        <div class="panel-note">
+          Clinic staff? <a href="{% url 'staff_setup' %}">Set up the initial staff account</a>.
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+</section>
+
+<section class="stats-grid" aria-label="Clinic summary">
+  <div class="stat-box">
+    <div class="stat-label">Active Doctors</div>
+    <div class="stat-value">{{ doctor_count }}</div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-label">Clinic Departments</div>
+    <div class="stat-value">{{ department_count }}</div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-label">Appointments Scheduled Today</div>
+    <div class="stat-value">{{ today_bookings }}</div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-header">
+    <h2>Clinic Departments</h2>
+    <a href="{% url 'doctor_list' %}" class="section-link">View full directory</a>
+  </div>
+  <div class="grid-2">
+    {% for dept in departments %}
+      <div class="card">
+        <h3 class="card-title">{{ dept.name }}</h3>
+        <p class="card-body mb-sm">{{ dept.description }}</p>
+        <a href="{% url 'doctor_list' %}?department={{ dept.id }}" class="card-link">Browse doctors &rarr;</a>
+      </div>
+    {% empty %}
+      <div class="empty-state">
+        <h2>No departments added yet</h2>
+        <p>Run <code>python manage.py seed_data</code> or add departments from Django Admin.</p>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-header">
+    <h2>Available Doctors</h2>
+    <a href="{% url 'doctor_list' %}" class="section-link">See all doctors</a>
+  </div>
+  <div class="grid-2">
+    {% for doctor in featured_doctors %}
+      <div class="card">
+        <h3 class="card-title">{{ doctor.full_name }}</h3>
+        <div class="meta-line">
+          <span>{{ doctor.department.name }}</span>
+          <span class="meta-sep">·</span>
+          <span>{{ doctor.room_number }}</span>
+          <span class="meta-sep">·</span>
+          <span>{{ doctor.office_hours }}</span>
+        </div>
+        <p class="card-body">{{ doctor.bio|default:doctor.specialty }}</p>
+        <div class="card-footer">
+          <span class="muted-small">{{ doctor.specialty }}</span>
+          <a href="{% url 'appointment_create' %}?doctor={{ doctor.id }}" class="btn btn-secondary btn-sm">Book Slot</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

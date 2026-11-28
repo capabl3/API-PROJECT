@@ -1,0 +1,53 @@
+{% extends "clinic/base.html" %}
+
+{% block title %}{% if is_edit %}Edit Doctor{% else %}Add Doctor{% endif %} — CampusClinic{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{% if is_edit %}Edit Doctor Profile{% else %}Add Clinic Doctor{% endif %}</h1>
+    <p class="page-subtitle">Manage practitioner details shown in the public directory and booking form.</p>
+  </div>
+  <a href="{% url 'doctor_list' %}" class="btn btn-secondary">Back to Directory</a>
+</div>
+
+<div class="card form-container">
+  <form method="post">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <ul class="form-errors">
+        {% for error in form.non_field_errors %}
+          <li>{{ error }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    {% for field in form %}
+      <div class="form-group">
+        {% if field.field.widget.input_type == "checkbox" %}
+          <div class="checkbox-row">
+            {{ field }}
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          </div>
+        {% else %}
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+        {% endif %}
+        {% if field.errors %}
+          <ul class="field-errors">
+            {% for error in field.errors %}
+              <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+    {% endfor %}
+
+    <div class="button-row">
+      <button type="submit" class="btn btn-primary">{% if is_edit %}Save Changes{% else %}Add Doctor{% endif %}</button>
+      <a href="{% url 'doctor_list' %}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
