@@ -19,6 +19,48 @@ A campus health clinic appointment booking and schedule management web applicati
    - Access staff tools to confirm/complete visits and add or edit doctors (plus Django's `/admin/` panel).
    - Interact with JSON API endpoints (`/api/doctors/` and `/api/appointments/`).
 
+## Screenshots
+
+### Home Overview
+Landing page showing clinic summary stats, departments, and available doctors.
+
+![CampusClinic Home Page](public/assets/screenshots/01-home.png)
+
+### Doctors Directory
+Search and filter campus clinic practitioners by department, specialty, or room number.
+
+![Doctors Directory](public/assets/screenshots/02-doctors.png)
+
+### Student Registration
+Self-service student sign-up with Django authentication and password validation.
+
+![Student Registration](public/assets/screenshots/03-register.png)
+
+### My Appointments Dashboard
+Student dashboard with status filter tabs and quick reschedule or cancel actions.
+
+![My Appointments](public/assets/screenshots/04-my-appointments.png)
+
+### Book an Appointment
+Booking form with past-date validation and double-booking slot protection.
+
+![Book Appointment](public/assets/screenshots/05-book-appointment.png)
+
+### Clinic Staff Schedule
+Staff view for filtering all bookings by status or date and monitoring clinic workload.
+
+![Staff Schedule](public/assets/screenshots/06-staff-dashboard.png)
+
+### Appointment Detail & Staff Notes
+Detailed visit view where clinic staff can confirm/complete appointments and leave follow-up notes.
+
+![Appointment Detail](public/assets/screenshots/08-appointment-detail.png)
+
+### JSON API Reference
+Pure Django `JsonResponse` endpoints for doctors and authenticated appointment management.
+
+![JSON API Reference](public/assets/screenshots/07-api-docs.png)
+
 ## Environment Variables & Secrets
 
 No third-party API keys or seed secrets are required to run this project locally.

@@ -495,6 +495,10 @@ textarea:focus-visible {
   font-size: 13px;
 }
 
+.data-table .mono {
+  white-space: nowrap;
+}
+
 /* Semantic status text (no pill badges) */
 .status-text {
   font-weight: 600;

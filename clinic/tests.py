@@ -136,3 +136,38 @@ class CampusClinicTests(TestCase):
         delete_res = self.client.delete(reverse("api_appointment_detail", args=[appt_id]))
         self.assertEqual(delete_res.status_code, 200)
         self.assertEqual(delete_res.json()["appointment"]["status"], "cancelled")
+
+    def test_register_and_login_with_csrf_behind_https_proxy(self):
+        from django.test import Client
+
+        csrf_client = Client(enforce_csrf_checks=True)
+        proxy_headers = {
+            "HTTP_X_FORWARDED_HOST": "demo-app.europe-west2.run.app",
+            "HTTP_X_FORWARDED_PROTO": "http",
+            "HTTP_ORIGIN": "https://demo-app.europe-west2.run.app",
+        }
+
+        get_res = csrf_client.get(reverse("register"), **proxy_headers)
+        self.assertEqual(get_res.status_code, 200)
+        csrf_cookie = get_res.cookies["csrftoken"]
+        self.assertEqual(csrf_cookie["samesite"], "None")
+        self.assertTrue(csrf_cookie["secure"])
+        self.assertTrue(csrf_cookie["partitioned"])
+
+        post_res = csrf_client.post(
+            reverse("register"),
+            {
+                "username": "newstudent",
+                "first_name": "Nadia",
+                "last_name": "Kofi",
+                "email": "nadia@campus.edu",
+                "password1": "CampusPass2026!",
+                "password2": "CampusPass2026!",
+                "csrfmiddlewaretoken": csrf_cookie.value,
+            },
+            **proxy_headers,
+        )
+        self.assertEqual(post_res.status_code, 302)
+        self.assertIn("sessionid", post_res.cookies)
+        self.assertTrue(post_res.cookies["sessionid"]["partitioned"])
+

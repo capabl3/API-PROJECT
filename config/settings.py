@@ -25,13 +25,13 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "config.middleware.IframeCookieMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
-    "config.middleware.IframeCookieMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -87,10 +87,12 @@ LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "appointment_list"
 LOGOUT_REDIRECT_URL = "home"
 
+USE_X_FORWARDED_HOST = True
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 CSRF_TRUSTED_ORIGINS = [
     "https://*.run.app",
+    "https://*.googleusercontent.com",
     "http://localhost:3000",
     "http://127.0.0.1:3000",
     "http://localhost:8000",
